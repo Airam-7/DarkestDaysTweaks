@@ -57,7 +57,7 @@ internal static class LocationLoot
             inventory.TryAddItemFromData(id, count);
     }
 
-    private static bool CanMultiply(InventoryItemDefinition definition)
+    internal static bool CanMultiply(InventoryItemDefinition definition)
     {
         bool consumable = false;
         var components = definition.Components;

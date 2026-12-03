@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.8
+
+- Added Adjust supplies to the scavenging map. Set Base Resources, Weapons, Medical and Food independently from 0 to 3, including at previously looted locations. At shelters, the control appears on the Scavenge tab.
+- Refilling a location adds collectible items to its containers. Eligible items use the Location loot amount multiplier, and the location keeps its existing threat level.
+- Food refills use the location's loot tables when available. Higher Food levels generate larger batches. Locations without eligible local food entries fall back to staples such as meat, vegetables and canned food.
+- Fixed food shelf life when perishables change stacks or turn stale. Fresh and stale items keep their individual expiration phases when merged.
+
 ## 0.1.7
 
 ### Gameplay and accessibility

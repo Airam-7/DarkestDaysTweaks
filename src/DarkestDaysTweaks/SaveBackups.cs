@@ -161,14 +161,14 @@ internal sealed class SaveBackups
         log.Msg($"Phase backup saved for slot {slot} (phase {identity.Phase}).");
     }
 
-    private static SaveIdentity? ReadIdentity(byte[] data)
+    internal static GameModel? ReadCompatibleModel(byte[] data, out GameModelMeta? meta)
     {
+        meta = null;
         var stream = new KeyValueSaveMemoryStream("DarkestDaysTweaks backup", new Il2CppStructArray<byte>(data));
         try
         {
             var reader = stream.OpenRead();
             Il2CppStructArray<byte>? modelBytes = null;
-            GameModelMeta? meta = null;
             while (reader.ReadChunk(out _, out uint id, out var payload))
             {
                 if (id == GameModelChunkId) modelBytes = payload;
@@ -183,15 +183,20 @@ internal sealed class SaveBackups
             if (meta == null || !GameSaveMeta.GetVersionCompatible(meta) || modelBytes == null) return null;
             var modelChunk = new GameModelChunk();
             modelChunk.Load(modelBytes);
-            var model = modelChunk.Data;
+            return modelChunk.Data;
+        }
+        finally { stream.Dispose(); }
+    }
+
+    private static SaveIdentity? ReadIdentity(byte[] data)
+    {
+            var model = ReadCompatibleModel(data, out var meta);
             var cycle = model?.GameCycle;
-            if (model == null || cycle == null) return null;
+            if (model == null || cycle == null || meta == null) return null;
 
             string campaign = model.RandomSeed.ToString("X8", CultureInfo.InvariantCulture);
             string phase = $"{cycle.DaysPassed:D5}-{cycle.CurrentPhaseIndex:D5}-{cycle.CyclesPassed:D5}";
             return new(campaign, phase, meta.ModelVersionNumber, meta.DaysPassed, meta.NumberOfSurvivors);
-        }
-        finally { stream.Dispose(); }
     }
 
     private void ImportHistory()

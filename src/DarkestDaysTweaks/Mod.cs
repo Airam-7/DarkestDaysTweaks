@@ -12,7 +12,7 @@ using Il2CppDRS.Game.Character.States.ConcreteStates;
 using Il2CppDRS.Database.Noise;
 using Guid = Il2CppDRS.SerializableGuid.SerializableGuid;
 
-[assembly: MelonInfo(typeof(DarkestDaysTweaks.Mod), "Darkest Days Tweaks", "0.1.7", "Airam")]
+[assembly: MelonInfo(typeof(DarkestDaysTweaks.Mod), "Darkest Days Tweaks", "0.1.8", "Airam")]
 [assembly: MelonGame("PikPok", "IntoTheDeadOurDarkestDays")]
 
 namespace DarkestDaysTweaks;
@@ -23,6 +23,7 @@ public sealed class Mod : MelonMod
     internal static long StackCalls, MeleeCalls, FirearmCalls, WalkCalls, RunCalls;
     private string configPath = "";
     private SaveBackups? backups;
+    private LocationRestockMenu? locationRestockMenu;
     private SaveBackups.Slot[]? saveSlots;
     private SaveBackups.Entry? confirmBackup;
     private bool confirmCurrentLoad;
@@ -54,7 +55,9 @@ public sealed class Mod : MelonMod
     private bool walk, run, showSettingsButton;
     private string status = "";
     private bool guiErrorLogged;
+    private bool restockGuiErrorLogged;
     private bool updateLogged, guiLogged;
+    private bool diagnosticHideGui, diagnosticKeyDown;
     private int activeField=-1;
     private bool selectAll;
     private GUIStyle? labelStyle, buttonStyle, smallStyle, titleStyle, panelStyle, editStyle;
@@ -105,6 +108,13 @@ public sealed class Mod : MelonMod
         catch (Exception ex) { LoggerInstance.Warning($"Notification volume unavailable: {ex.Message}"); }
         try { ScavengingRange.Install(HarmonyInstance); }
         catch (Exception ex) { LoggerInstance.Warning($"Scavenging range unavailable: {ex.Message}"); }
+        try
+        {
+            var feature = new LocationRestock(LoggerInstance);
+            feature.Install(HarmonyInstance);
+            locationRestockMenu = new LocationRestockMenu(feature);
+        }
+        catch (Exception ex) { LoggerInstance.Warning($"Location restock unavailable: {ex.Message}"); }
     }
     private static void ScaleExperience(ref float __0)
     {
@@ -129,7 +139,12 @@ public sealed class Mod : MelonMod
         blockedSwitcher.PopActionSetAffector(blockHandle);
         blockedSwitcher = null;
     }
-    public override void OnDeinitializeMelon() { capturing = false; ReleaseGameplay(); }
+    public override void OnDeinitializeMelon()
+    {
+        locationRestockMenu?.Close();
+        capturing = false;
+        ReleaseGameplay();
+    }
     private void PatchSlots(Type type, string method, string callback, bool before)
     {
         var hook = new HarmonyMethod(AccessTools.Method(typeof(SurvivorSlots), callback));
@@ -183,12 +198,20 @@ public sealed class Mod : MelonMod
     }
     public override void OnUpdate()
     {
+        bool hideKey = (GetAsyncKeyState(0x77) & 0x8000) != 0;
+        if (Application.isFocused && hideKey && !diagnosticKeyDown && !open && locationRestockMenu?.IsModal != true)
+        {
+            diagnosticHideGui = !diagnosticHideGui;
+            LoggerInstance.Msg($"GPU comparison: mod GUI {(diagnosticHideGui ? "hidden" : "visible")}.");
+        }
+        diagnosticKeyDown = hideKey;
         backups?.Update();
         CheckConfigFile();
         if (!updateLogged) { LoggerInstance.Msg("Update callback active."); updateLogged=true; }
         bool down = (GetAsyncKeyState(0x75) & 0x8000) != 0;
         var pad = UnityEngine.InputSystem.Gamepad.current;
-        if (open) CaptureGameplay();
+        if (!restockGuiErrorLogged) locationRestockMenu?.Update(pad, open);
+        if (open || locationRestockMenu?.IsModal == true) { capturing = true; CaptureGameplay(); }
         else if (capturing && (pad == null || (!pad.buttonEast.isPressed && !pad.buttonSouth.isPressed &&
                  !pad.leftStickButton.isPressed && !pad.rightStickButton.isPressed &&
                  !pad.dpad.up.isPressed && !pad.dpad.down.isPressed && !pad.dpad.left.isPressed &&
@@ -254,11 +277,25 @@ public sealed class Mod : MelonMod
     }
     public override void OnGUI()
     {
+        if (diagnosticHideGui && !open && locationRestockMenu?.IsModal != true) return;
         if (!guiLogged) { LoggerInstance.Msg("GUI callback active."); guiLogged=true; }
-        if (!open && Current.ShowSettingsButton && GUI.Button(new Rect(Screen.width-260,45,245,32), "Mod settings - F6 / L3+R3")) Toggle();
-        if (!open) return;
         try
         {
+            if (!open)
+            {
+                if (!restockGuiErrorLogged)
+                    try { locationRestockMenu?.Draw(); }
+                    catch (Exception ex)
+                    {
+                        locationRestockMenu?.Close();
+                        restockGuiErrorLogged = true;
+                        LoggerInstance.Error(ex);
+                    }
+                if (locationRestockMenu?.IsModal == true) return;
+                if (Current.ShowSettingsButton && GUI.Button(new Rect(Screen.width-260,45,245,32), "Mod settings - F6 / L3+R3"))
+                    Toggle();
+                if (!open) return;
+            }
             HandleKeyboard();
             if (open) Draw();
         }
@@ -932,7 +969,7 @@ public sealed class Mod : MelonMod
         panelStyle.normal.background = white;
     }
 
-    private static GUIStyle CopyStyle(GUIStyle source)
+    internal static GUIStyle CopyStyle(GUIStyle source)
     {
         // The managed GUIStyle copy constructor was stripped by this IL2CPP build.
         var clone=new GUIStyle(IL2CPP.il2cpp_object_new(Il2CppClassPointerStore<GUIStyle>.NativeClassPtr));
