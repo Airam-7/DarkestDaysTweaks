@@ -25,12 +25,12 @@ Opening the panel pushes the game's disabled action set at critical priority and
 - A new campaign retained its first save and five recent phase backups after progressing to day 4.
 - A manual archive loaded from the main menu into a free local slot.
 - With Steam in offline mode, an archived phase loaded into a new local slot. All 10 pre-existing save files and backup files had identical SHA-256 hashes after the test and after Steam was reconnected.
-- Steam startup with the corrected loader dependencies.
+- Steam startup with the previous working runtime setup and locally generated references.
 - Generation of fresh IL2CPP references without relying on the old generated assembly directory.
-- Retention and execution of the updated Cpp2IL through the shipped generator configuration.
+- [First generation and cache reuse in an isolated module run](MELONLOADER.md#verification). The new automatic package has not been launched through Steam end to end.
 - Rendering of the complete English settings panel in 0.1.3.
 - User confirmation that manual editing, settings saving and the 0.1.3 menu work.
-- Package contents checked: the mod-only ZIP distributed on NexusMods contains one DLL; the separate compatibility ZIP contains the installer, its runtime and generation dependencies, checksums and documentation. Neither includes personal configuration, game binaries, generated references or local diagnostic files.
+- Package contents checked: the mod-only ZIP distributed on NexusMods contains one DLL; the separate compatibility ZIP contains only the MelonLoader folder with the automatic generation module and required dependencies. Neither includes personal configuration, game binaries, generated references or local diagnostic files.
 - Corresponding source/license archive inspection for game binaries and personal paths.
 
 ## Not yet fully validated

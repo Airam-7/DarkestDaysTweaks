@@ -1,22 +1,32 @@
-# MelonLoader compatibility for Unity 6000.6.10f1
+# MelonLoader fix for Unity 6000.6.10f1
 
-For Into the Dead: Our Darkest Days on Steam, Windows x64, game build 27269893, metadata 108. The fix is separate from Darkest Days Tweaks. It contains no game assemblies, saves, mod DLL or complete MelonLoader installation.
+[**Download the fix ZIP**](https://github.com/Airam-7/DarkestDaysTweaks/releases/download/v0.1.9/MelonLoader-Compatibility-Fix-Unity-6000.6.10f1.zip) · [**Mod release**](https://github.com/Airam-7/DarkestDaysTweaks/releases/tag/v0.1.9) · [Technical explanation](../docs/MELONLOADER.md)
 
-## Install
+For **Into the Dead: Our Darkest Days**, Steam build 27269893, Windows x64. The ZIP opens directly to one folder, **MelonLoader**. No commands or separate installer are required.
 
-1. Close the game. Keep a copy of your saves and any existing loader folder. Install .NET 6 Desktop Runtime x64 and [official MelonLoader 0.7.3 x64](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3). If you previously replaced the loader generator or AsmResolver files, restore the official files first.
-2. Download [the compatibility ZIP](https://github.com/Airam-7/DarkestDaysTweaks/releases/download/v0.1.9/MelonLoader-Compatibility-Fix-Unity-6000.6.10f1.zip). Extract **DDT-Compatibility** beside **IntoTheDeadOurDarkestDays.exe**. Keep its contents together. Do not copy the Generator folder into MelonLoader.
-3. Right-click **Install.ps1** inside DDT-Compatibility and choose **Run with PowerShell**, or open PowerShell there and run `.\Install.ps1`. Use a writable game folder. Allow several minutes and a few GB of temporary space. The script downloads the [Unity reference pack](https://github.com/LavaGang/MelonLoader.UnityDependencies/releases/download/6000.6.10/Managed.zip) and verifies its SHA-256. For offline use, download that file separately and run `.\Install.ps1 -UnityZip "C:\Downloads\Managed.zip"`.
-4. Wait for **Compatibility files installed**. Extract [the mod ZIP](https://github.com/Airam-7/DarkestDaysTweaks/releases/download/v0.1.9/DarkestDaysTweaks-0.1.9.zip) into the game folder and start via Steam. Check MelonLoader/Latest.log for Darkest Days Tweaks v0.1.9.
+## Installation
 
-A working installation on this build needs only the new mod DLL. For a source checkout, run `.\compatibility\Install.ps1 -GameDir "YOUR_GAME_FOLDER"` from the repository root.
+1. Close the game and back up your saves and existing loader folder. Install [.NET 6 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/6.0) and [official MelonLoader 0.7.3 x64](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3). If you previously replaced AsmResolver or the generator libraries in `MelonLoader/net6`, restore the official loader files first.
+2. Open the [fix ZIP](https://github.com/Airam-7/DarkestDaysTweaks/releases/download/v0.1.9/MelonLoader-Compatibility-Fix-Unity-6000.6.10f1.zip). Copy **MelonLoader** to the folder containing **IntoTheDeadOurDarkestDays.exe**. Merge the folders and replace the matching files.
+3. Extract **DarkestDaysTweaks-0.1.9.zip** from the [mod release](https://github.com/Airam-7/DarkestDaysTweaks/releases/tag/v0.1.9) into the same folder. Start the game through Steam. The first launch needs internet access, free disk space and several minutes. Wait for the menu, then press **F6** or **L3+R3**.
 
-## What changes
+```text
+IntoTheDeadOurDarkestDays.exe
+MelonLoader/
+    Dependencies/Il2CppAssemblyGenerator/
+    net6/
+Mods/
+    DarkestDaysTweaks.dll
+```
 
-The script verifies the package, checks the Unity version and generates references from your own installation. Cpp2IL reads metadata 108. The separate Il2CppInterop CLI generates the local assemblies with the prefixes the mod expects. The script installs three updated interop libraries, TerraFX, Cpp2IL, the Unity dependencies, the generated references and a local generator configuration. MelonLoader keeps its original generator and AsmResolver libraries. The configuration records the local GameAssembly hash and the loader's expected version labels.
+If the current game and mod already work, you can keep your existing setup. Updating only the mod requires replacing its DLL. An old download that opens to a wrapper folder is superseded by the ZIP linked above.
 
-## Recovery
+## Troubleshooting
 
-If generation fails, read the first error in PowerShell. The installer stages the output before changing the loader. During installation, replaced items are moved under the new DDT-Backup-* folder in the game directory, inside Previous. To undo the fix, close the game, move the installed replacements aside and restore the corresponding paths from Previous. For a clean reset, reinstall the official loader in a fresh loader folder. Keep Mods and UserData backed up. After a successful launch, you may remove the installer folder and archive the backup outside the game.
+- **No mod menu** — Check for accidentally nested folders such as `MelonLoader/MelonLoader`. Look for `Darkest Days Tweaks v0.1.9` in `MelonLoader/Latest.log`.
+- **First launch stops** — Look for `Compatibility setup failed` in that log. Confirm the Unity version, .NET 6 x64 installation, write access and access to GitHub. Retry after fixing the reported issue.
+- **Offline first launch** — On a connected PC download [Managed.zip](https://github.com/LavaGang/MelonLoader.UnityDependencies/releases/download/6000.6.10/Managed.zip). Copy it as `MelonLoader/Dependencies/Il2CppAssemblyGenerator/Managed-6000.6.10.zip`. The module checks its SHA-256 before use.
+- **Rebuild local references** — Close the game and move `DDT.generated` out of `MelonLoader/Dependencies/Il2CppAssemblyGenerator`. Launch again. Keep previous references until startup succeeds.
+- **Remove the fix** — Close the game and restore the loader folder you backed up. Alternatively, move the modified loader folder aside and reinstall official MelonLoader into a clean folder. Preserve your Mods and UserData. A subsequent game update may require a different fix.
 
-The Unity fix is unofficial and specific to this build. A game or loader update can require new references. See THIRD-PARTY-NOTICES.txt for sources and licenses.
+[Technical details](../docs/MELONLOADER.md) · [Checksums](SHA256SUMS.txt) · [Sources and licenses](../THIRD-PARTY-NOTICES.txt)

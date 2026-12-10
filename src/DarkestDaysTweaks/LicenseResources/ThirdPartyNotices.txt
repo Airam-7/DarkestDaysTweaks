@@ -1,6 +1,8 @@
 Darkest Days Tweaks 0.1.9 — compatibility package
 MelonLoader 0.7.3 and the game are installed separately.
-The compatibility files are unmodified upstream binaries.
+The third-party binaries listed below are unmodified upstream builds.
+The automatic Il2CppAssemblyGenerator module is supplied by this project.
+Source: https://github.com/Airam-7/DarkestDaysTweaks/tree/master/compatibility/src
 
 Il2CppInterop 1.6.0-ci.1191 (Common, Runtime, HarmonySupport, CLI and Generator)
 Copyright BepInEx, knah and contributors. GNU LGPL version 3.

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <Version>0.1.9</Version>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <DebugType>none</DebugType>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="MelonLoader" HintPath="$(GameDir)/MelonLoader/net6/MelonLoader.dll" Private="false" />
+    <EmbeddedResource Include="../../licenses/*.txt;../../THIRD-PARTY-NOTICES.txt" LogicalName="Licenses.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

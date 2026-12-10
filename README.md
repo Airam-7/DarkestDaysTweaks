@@ -1,15 +1,19 @@
 # Darkest Days Tweaks 0.1.9
 
-Customize survival settings, revisit cleared locations and manage local saves in **Into the Dead: Our Darkest Days** on Windows x64. Gameplay modifiers start at vanilla values.
+Customize survival settings, revisit cleared locations and manage local saves in **Into the Dead: Our Darkest Days** on Windows x64.
 
-## Downloads and installation
+| **Darkest Days Tweaks Â· 0.1.9** | **MelonLoader fix Â· Unity 6000.6.10f1** |
+| :---: | :---: |
+| [**Open the mod release**](https://github.com/Airam-7/DarkestDaysTweaks/releases/tag/v0.1.9) | [**Download the fix ZIP**](https://github.com/Airam-7/DarkestDaysTweaks/releases/download/v0.1.9/MelonLoader-Compatibility-Fix-Unity-6000.6.10f1.zip) |
+| [Mod installation](#install-the-mod) Â· [Changelog](CHANGELOG.md) | [**Fix installation instructions**](compatibility/README.md#installation) |
 
-1. Close the game and back up your saves. Install [.NET 6 Desktop Runtime x64](https://dotnet.microsoft.com/en-us/download/dotnet/6.0) and [official MelonLoader 0.7.3 x64](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3).
-2. For a fresh install or an upgrade from the Unity 6000.5 fix, use the [Unity 6000.6.10f1 compatibility package](https://github.com/Airam-7/DarkestDaysTweaks/releases/download/v0.1.9/MelonLoader-Compatibility-Fix-Unity-6000.6.10f1.zip). Extract its **DDT-Compatibility** folder beside `IntoTheDeadOurDarkestDays.exe`. Run `Install.ps1` in that folder with PowerShell before launching the game. See [installation and recovery](compatibility/README.md). Skip this step if the current compatibility stack is already working.
-3. Extract [DarkestDaysTweaks-0.1.9.zip](https://github.com/Airam-7/DarkestDaysTweaks/releases/download/v0.1.9/DarkestDaysTweaks-0.1.9.zip) into the game folder. The mod ZIP contains only `Mods/DarkestDaysTweaks.dll`. Replace the previous DLL and keep a single copy.
-4. Launch through Steam. Open **F6** or **L3+R3**, adjust settings and select **Apply and save**. Pause before editing during a run. Settings are saved in `UserData/DarkestDaysTweaks.txt`. Use **Reload file** after manual edits.
+## Install the mod
 
-[Release page](https://github.com/Airam-7/DarkestDaysTweaks/releases/tag/v0.1.9) · [Changelog](CHANGELOG.md) · [Behavior and limits](docs/VALIDATION.md)
+1. Close the game. For a fresh installation, follow the [MelonLoader fix instructions](compatibility/README.md#installation) first. If the current fix is already working, skip that step.
+2. Open the [0.1.9 release](https://github.com/Airam-7/DarkestDaysTweaks/releases/tag/v0.1.9) and extract **DarkestDaysTweaks-0.1.9.zip** beside `IntoTheDeadOurDarkestDays.exe`. Replace the previous `Mods/DarkestDaysTweaks.dll` and keep a single copy.
+3. Launch through Steam. Open settings with **F6** or **L3+R3**. Pause before making changes and select **Apply and save**. Settings are stored in `UserData/DarkestDaysTweaks.txt`.
+
+Gameplay modifiers start at vanilla values. [Behavior and limits](docs/VALIDATION.md)
 
 ## Mod features
 
@@ -68,6 +72,8 @@ The existing Visual Studio solution opens the same project. Build output goes to
 
 ## Compatibility and credits
 
-The [compatibility package](compatibility/README.md) uses unmodified upstream runtime and generator builds. See [third-party notices and corresponding source](THIRD-PARTY-NOTICES.txt) and [licenses](licenses). This project is independent of PikPok and the loader developers. No game files or generated game assemblies are distributed.
+[Why the loader stopped working and how automatic setup works](docs/MELONLOADER.md)
+
+The [compatibility package](compatibility/README.md) uses an automatic generator module and upstream runtime libraries. See [third-party notices and corresponding source](THIRD-PARTY-NOTICES.txt) and [licenses](licenses). This project is independent of PikPok and the loader developers. No game files or generated game assemblies are distributed.
 
 The original mod source is provided for review and reproducibility. No new open-source license is granted for Airam's original mod by this README. Third-party components retain their own licenses.

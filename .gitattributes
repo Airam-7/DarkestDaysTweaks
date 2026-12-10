@@ -7,4 +7,4 @@
 *.dll binary
 *.exe binary
 *.png binary
-compatibility/files/Generator/*.json -text
+compatibility/files/**/DDT/*.json -text
