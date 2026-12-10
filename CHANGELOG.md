@@ -9,6 +9,7 @@
 - Added local Save History and Zombie History indexing for compatible saves and backups.
 - Added an R3 location actions menu for controllers.
 - Fixed a notification volume compatibility issue linked to shelter relocation errors.
+- Included the matching IL2CPP support module so clean installations can display the settings menu after discovering the mod DLL.
 - Updated the separate MelonLoader compatibility package for Unity 6000.6.10f1 and IL2CPP metadata 108. Extract the MelonLoader folder into the game directory. Local references are generated automatically on first launch. [Technical details](docs/MELONLOADER.md).
 
 ## 0.1.8

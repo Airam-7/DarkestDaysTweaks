@@ -22,6 +22,14 @@ Old references were therefore unsuitable for the new game. Another reproducible 
 
 A repeat run of the previous Cpp2IL build (PR 629) successfully read metadata 108 and produced intermediate assemblies. That rules out a blanket claim that this reader cannot parse 108. The available evidence does not isolate a single cause for every earlier startup crash. The separate notification-volume change in the mod addressed a gameplay issue after startup.
 
+## Why Steam could open the game without the mod interface
+
+A clean Steam launch reproduced a second, independent failure after generation. The log showed successful local generation and `1 Mod loaded.` followed by `No Support Module Loaded!`. The loader could discover the DLL but could not initialize the Unity callbacks the menu needs.
+
+The [0.7.3 support module](https://github.com/LavaGang/MelonLoader/blob/v0.7.3/Dependencies/SupportModules/Il2Cpp/Main.cs) called the RuntimeConfiguration.UnityVersion setter with System.Version. The bundled Il2CppInterop 1.6 runtime accepts AssetRipper.Primitives.UnityVersion. The corrected Dependencies/SupportModules/Il2Cpp.dll passes UnityInformationHandler.EngineVersion directly in Main.Initialize. This is the only method whose instructions changed. The loader's original net6 generator and AsmResolver files stay in place.
+
+On a second clean installation with this module added, Steam launched the game, MelonLoader reported `Support Module Loaded`, and the mod logged `READY`, `Update callback active` and `GUI callback active`. The F6 panel opened and closed. This comparison isolates the missing support module correction in the previous download.
+
 ## How automatic setup works
 
 1. A game-specific replacement for `MelonLoader/Dependencies/Il2CppAssemblyGenerator/Il2CppAssemblyGenerator.dll` runs through MelonLoader's module interface. It checks Unity and the game metadata path.
@@ -32,7 +40,7 @@ A repeat run of the previous Cpp2IL build (PR 629) successfully read metadata 10
 
 ## Verification
 
-An isolated installation using official MelonLoader 0.7.3 files ran the module entry point with no generated cache. It downloaded and verified the Unity pack, generated 214 DLLs and two lookup databases, then reused them on the second invocation. The Game, Presentation and Model wrapper tables matched the working installation across 17,619 method entries. These checks exercise the module outside the game. A full Steam launch with this repackaged module remains a separate check.
+An isolated installation using official MelonLoader 0.7.3 files ran the module entry point with no generated cache. It downloaded and verified the Unity pack, generated 214 DLLs and two lookup databases, then reused them on the second invocation. The Game, Presentation and Model wrapper tables matched the working installation across 17,619 method entries. The clean Steam checks above exercise the additional support module and game menu.
 
 ## Rebuild
 

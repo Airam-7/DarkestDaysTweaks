@@ -23,6 +23,7 @@ If the current game and mod already work, you can keep your existing setup. Upda
 
 ## Troubleshooting
 
+- **Log says “No Support Module Loaded!”** — Download the current fix again and merge the entire MelonLoader folder, including `Dependencies/SupportModules/Il2Cpp.dll`. The older download could recognize the mod DLL without starting its menu.
 - **No mod menu** — Check for accidentally nested folders such as `MelonLoader/MelonLoader`. Look for `Darkest Days Tweaks v0.1.9` in `MelonLoader/Latest.log`.
 - **First launch stops** — Look for `Compatibility setup failed` in that log. Confirm the Unity version, .NET 6 x64 installation, write access and access to GitHub. Retry after fixing the reported issue.
 - **Offline first launch** — On a connected PC download [Managed.zip](https://github.com/LavaGang/MelonLoader.UnityDependencies/releases/download/6000.6.10/Managed.zip). Copy it as `MelonLoader/Dependencies/Il2CppAssemblyGenerator/Managed-6000.6.10.zip`. The module checks its SHA-256 before use.

@@ -27,7 +27,7 @@ Opening the panel pushes the game's disabled action set at critical priority and
 - With Steam in offline mode, an archived phase loaded into a new local slot. All 10 pre-existing save files and backup files had identical SHA-256 hashes after the test and after Steam was reconnected.
 - Steam startup with the previous working runtime setup and locally generated references.
 - Generation of fresh IL2CPP references without relying on the old generated assembly directory.
-- [First generation and cache reuse in an isolated module run](MELONLOADER.md#verification). The new automatic package has not been launched through Steam end to end.
+- [First generation and cache reuse in an isolated module run](MELONLOADER.md#verification). A clean Steam launch also verified automatic reference generation, support module initialization and opening and closing the 0.1.9 settings panel.
 - Rendering of the complete English settings panel in 0.1.3.
 - User confirmation that manual editing, settings saving and the 0.1.3 menu work.
 - Package contents checked: the mod-only ZIP distributed on NexusMods contains one DLL; the separate compatibility ZIP contains only the MelonLoader folder with the automatic generation module and required dependencies. Neither includes personal configuration, game binaries, generated references or local diagnostic files.
