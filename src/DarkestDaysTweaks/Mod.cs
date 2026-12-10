@@ -12,7 +12,7 @@ using Il2CppDRS.Game.Character.States.ConcreteStates;
 using Il2CppDRS.Database.Noise;
 using Guid = Il2CppDRS.SerializableGuid.SerializableGuid;
 
-[assembly: MelonInfo(typeof(DarkestDaysTweaks.Mod), "Darkest Days Tweaks", "0.1.8", "Airam")]
+[assembly: MelonInfo(typeof(DarkestDaysTweaks.Mod), "Darkest Days Tweaks", "0.1.9", "Airam")]
 [assembly: MelonGame("PikPok", "IntoTheDeadOurDarkestDays")]
 
 namespace DarkestDaysTweaks;
@@ -113,6 +113,7 @@ public sealed class Mod : MelonMod
             var feature = new LocationRestock(LoggerInstance);
             feature.Install(HarmonyInstance);
             locationRestockMenu = new LocationRestockMenu(feature);
+            LocationZombieRespawn.Install(HarmonyInstance, LoggerInstance, backups?.History);
         }
         catch (Exception ex) { LoggerInstance.Warning($"Location restock unavailable: {ex.Message}"); }
     }
@@ -206,6 +207,7 @@ public sealed class Mod : MelonMod
         }
         diagnosticKeyDown = hideKey;
         backups?.Update();
+        LocationZombieRespawn.VerifyScene();
         CheckConfigFile();
         if (!updateLogged) { LoggerInstance.Msg("Update callback active."); updateLogged=true; }
         bool down = (GetAsyncKeyState(0x75) & 0x8000) != 0;

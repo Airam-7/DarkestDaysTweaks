@@ -1,6 +1,12 @@
 # Behavior and validation
 
-## Behavior
+## 0.1.9 scope
+
+The in-game campaign check covered Texas Sport Supply. Five common zombies and one Grabber returned. After clearing the site, moving the shelter and reloading, the same five survivors and the new shelter persisted. The previous shelter exception did not recur. The notification adjustment no longer intercepts StateGainedScreen.StateChange. The original failure was not reproduced independently on a completely unmodified game.
+
+The button queues work for the next expedition. A map preview does not guarantee a particular population. A new population depends on the native layout and difficulty. Fast and Screamer variants, every mission combination and every older campaign have not been verified in play. Keep independent saves.
+
+## Earlier feature checks
 
 All three multipliers default to **1.0** and reject values below 1 in the menu. Settings files are clamped to supported bounds. Adjust a slider with the mouse or controller, or click the number to type an exact value. **Apply and save** confirms edits. A fresh installation leaves both silence switches OFF.
 
@@ -24,7 +30,7 @@ Opening the panel pushes the game's disabled action set at critical priority and
 - Retention and execution of the updated Cpp2IL through the shipped generator configuration.
 - Rendering of the complete English settings panel in 0.1.3.
 - User confirmation that manual editing, settings saving and the 0.1.3 menu work.
-- Package contents checked: the mod-only ZIP distributed on NexusMods contains one DLL; the separate compatibility ZIP on GitHub Releases contains six files. Neither includes personal configuration, game binaries, generated references or local diagnostic files.
+- Package contents checked: the mod-only ZIP distributed on NexusMods contains one DLL; the separate compatibility ZIP contains the installer, its runtime and generation dependencies, checksums and documentation. Neither includes personal configuration, game binaries, generated references or local diagnostic files.
 - Corresponding source/license archive inspection for game binaries and personal paths.
 
 ## Not yet fully validated

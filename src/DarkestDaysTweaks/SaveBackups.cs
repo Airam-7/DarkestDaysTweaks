@@ -35,6 +35,9 @@ internal sealed class SaveBackups
     private bool importedHistory;
     private float nextCheck;
     private string? remoteDirectory;
+    internal SaveHistory History { get; }
+    private bool scannedArchive;
+    private float historyCheck;
     private MainMenuScreen? mainMenu;
     private IPlayerSaveSlotHandler? slotHandler;
     private sealed record PendingLoad(ushort Slot, bool Cloud, Entry? Backup, float Deadline, byte[]? LocalCopy);
@@ -46,6 +49,7 @@ internal sealed class SaveBackups
         root = Path.Combine(directory, "DarkestDaysTweaks.Backups");
         archive = new(Path.Combine(root, "Local"));
         log = logger;
+        History = new(directory, message => logger.Msg("[Save History] " + message));
     }
 
     internal bool MainMenuAvailable => mainMenu != null && mainMenu.isActiveAndEnabled;
@@ -93,6 +97,29 @@ internal sealed class SaveBackups
     {
         float now = UnityEngine.Time.realtimeSinceStartup;
         if (pendingLoad != null) FinishPendingLoad(now);
+        if (CanList && now >= historyCheck)
+        {
+            try
+            {
+                if (!scannedArchive)
+                {
+                    History.Scan(root,"Backups",true);
+                    scannedArchive=true;
+                }
+                if (now >= nextCheck)
+                {
+                    History.Scan(LocalSaveDirectory(),"Local");
+                    remoteDirectory ??= TrySteamSaveDirectory();
+                    if (remoteDirectory != null) History.Scan(remoteDirectory,"Steam");
+                }
+                History.Tick();
+            }
+            catch (Exception ex)
+            {
+                historyCheck=now+5f;
+                log.Warning($"[Save History] {ex}");
+            }
+        }
         if (now < nextCheck) return;
         nextCheck = now + 2f;
 

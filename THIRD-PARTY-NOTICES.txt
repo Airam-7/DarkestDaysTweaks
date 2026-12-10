@@ -1,39 +1,28 @@
-Darkest Days Tweaks repository - third-party components
+Darkest Days Tweaks 0.1.9 — compatibility package
+MelonLoader 0.7.3 and the game are installed separately.
+The compatibility files are unmodified upstream binaries.
 
-compatibility/files contains compatibility components for MelonLoader 0.7.3
-and Unity 6000.5.11f1. MelonLoader itself is not redistributed. The compiled
-mod is supplied separately in Releases, not stored in the Git source tree.
+Il2CppInterop 1.6.0-ci.1191 (Common, Runtime, HarmonySupport, CLI and Generator)
+Copyright BepInEx, knah and contributors. GNU LGPL version 3.
+Corresponding source and build projects at the exact revision:
+https://github.com/BepInEx/Il2CppInterop/tree/0d422e3339dc68af78ed8c34361f551bf91717b7
+https://github.com/BepInEx/Il2CppInterop/archive/0d422e3339dc68af78ed8c34361f551bf91717b7.zip
+See licenses/LGPL-3.0.txt and GPL-3.0.txt. Users may replace the dynamically
+linked libraries and reverse engineer for debugging modifications to them.
 
-Il2CppInterop.Common.dll / Runtime.dll / HarmonySupport.dll
-Project: https://github.com/BepInEx/Il2CppInterop
-Patch: https://github.com/BepInEx/Il2CppInterop/pull/292
-Source revision: 72a5fd3cefbc580e1311d2e8242673e23e432023
-Copyright: BepInEx, knah and contributors; patch by RTBRuhan and XLG-WSM.
-License: GNU LGPL version 3; GPL version 3 is incorporated by reference.
-Local changes: allow SDK 9 via rollForward=latestMajor; replace a stripped
-MonoField nameof expression with the identical literal method name.
-Rebuilt with assembly version 1.5.1.0 and without embedded debugging paths.
+Cpp2IL 2022.1.0-pr-634.1774, copyright 2020 Sam Byass (MIT).
+https://github.com/SamboyCoding/Cpp2IL/tree/fd204159488ea0e712047ef69892bfc5714379c0
+The tool includes its runtime. See Cpp2IL-MIT, DotNET-MIT and DotNET-ThirdPartyNotices.
 
-Corresponding modified library source is supplied under
-compatibility/src/Il2CppInterop, with scripts/Build-Compatibility.ps1 and
-build instructions in README.md. Preserve source availability on equivalent
-terms when redistributing the compatibility binaries.
-Users may replace these dynamically linked libraries and reverse engineer
-the combined work for the purpose of debugging modifications to the LGPL
-libraries. No restriction on that activity is imposed by this package.
-
-Cpp2IL.exe
-Project: https://github.com/SamboyCoding/Cpp2IL
-Build reports: 2022.1.0-pr-629.1756+fda4977
-Revision: fda4977b2450c181d6b86a40465f4ad966bda9a9
-Copyright (c) 2020 Sam Byass. License: MIT.
-Unmodified single-file tool from official project CI artifact 13427221023.
-Includes its own .NET runtime; associated runtime license notices are supplied.
-
-TerraFX.Interop.Windows.dll 10.0.22621.2
+TerraFX.Interop.Windows 10.0.22621.2, Tanner Gooding and contributors (MIT).
 https://github.com/terrafx/terrafx.interop.windows
-Copyright (c) Tanner Gooding and Contributors. License: MIT.
-
-Full license texts are supplied in licenses/. The original mod source also
-embeds them into its compiled DLL as LicenseResources. This repository
-contains no original game assemblies, generated game references or assets.
+AsmResolver 6.0.1, copyright 2016-2026 Washi (MIT).
+https://github.com/Washi1337/AsmResolver/tree/5aa0629348c523458780846b54a51f23ab8afced
+Iced 1.17.0, copyright 2018-present iced project and contributors (MIT).
+https://github.com/icedland/iced
+MonoMod.Backports and MonoMod.ILHelpers, copyright 0x0ade, DaNike and contributors (MIT).
+https://github.com/MonoMod/MonoMod
+Microsoft.Extensions and System.CommandLine, copyright Microsoft Corporation and contributors (MIT).
+https://github.com/dotnet/runtime
+https://github.com/dotnet/command-line-api
+License texts are provided in licenses/. No game binaries are included.

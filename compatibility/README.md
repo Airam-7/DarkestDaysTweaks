@@ -1,58 +1,22 @@
-# MelonLoader compatibility for Unity 6000.5.11f1
+# MelonLoader compatibility for Unity 6000.6.10f1
 
-This directory contains the fix used to run MelonLoader 0.7.3 with Steam build 26306995 of Into the Dead: Our Darkest Days. It does **not** contain MelonLoader or the compiled Darkest Days Tweaks mod.
+For Into the Dead: Our Darkest Days on Steam, Windows x64, game build 27269893, metadata 108. The fix is separate from Darkest Days Tweaks. It contains no game assemblies, saves, mod DLL or complete MelonLoader installation.
 
-## Apply the fix
+## Install
 
-Download the [MelonLoader compatibility fix ZIP](https://github.com/Airam-7/DarkestDaysTweaks/releases/download/v0.1.7/MelonLoader-Compatibility-Fix-Unity-6000.5.11f1.zip) from the [0.1.7 release](https://github.com/Airam-7/DarkestDaysTweaks/releases/tag/v0.1.7).
+1. Close the game. Keep a copy of your saves and any existing loader folder. Install .NET 6 Desktop Runtime x64 and [official MelonLoader 0.7.3 x64](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3). If you previously replaced the loader generator or AsmResolver files, restore the official files first.
+2. Download [the compatibility ZIP](https://github.com/Airam-7/DarkestDaysTweaks/releases/download/v0.1.9/MelonLoader-Compatibility-Fix-Unity-6000.6.10f1.zip). Extract **DDT-Compatibility** beside **IntoTheDeadOurDarkestDays.exe**. Keep its contents together. Do not copy the Generator folder into MelonLoader.
+3. Right-click **Install.ps1** inside DDT-Compatibility and choose **Run with PowerShell**, or open PowerShell there and run `.\Install.ps1`. Use a writable game folder. Allow several minutes and a few GB of temporary space. The script downloads the [Unity reference pack](https://github.com/LavaGang/MelonLoader.UnityDependencies/releases/download/6000.6.10/Managed.zip) and verifies its SHA-256. For offline use, download that file separately and run `.\Install.ps1 -UnityZip "C:\Downloads\Managed.zip"`.
+4. Wait for **Compatibility files installed**. Extract [the mod ZIP](https://github.com/Airam-7/DarkestDaysTweaks/releases/download/v0.1.9/DarkestDaysTweaks-0.1.9.zip) into the game folder and start via Steam. Check MelonLoader/Latest.log for Darkest Days Tweaks v0.1.9.
 
-**The ZIP on NexusMods contains only `Mods/DarkestDaysTweaks.dll`. It does not include these compatibility files.** For a fresh installation, download and apply this fix separately.
+A working installation on this build needs only the new mod DLL. For a source checkout, run `.\compatibility\Install.ps1 -GameDir "YOUR_GAME_FOLDER"` from the repository root.
 
-1. Close the game and the loader console.
-2. Install [official MelonLoader 0.7.3 x64](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.3) and .NET 6 Desktop Runtime x64. **Do not launch the game yet.**
-3. Extract the fix ZIP into the game root, beside `IntoTheDeadOurDarkestDays.exe`. Merge the `MelonLoader/` folder and replace the supplied files listed below. Do not place the archive inside `Mods/` or an extra nested folder.
-4. Extract the mod-only ZIP from NexusMods or [GitHub Releases](https://github.com/Airam-7/DarkestDaysTweaks/releases/download/v0.1.8/DarkestDaysTweaks-0.1.8.zip) into the same game root, producing `Mods/DarkestDaysTweaks.dll`.
-5. Start through Steam and let local reference generation finish. Internet access is required for the initial download of Unity reference libraries.
+## What changes
 
-The original manual route remains available: copy **the contents of `files/`** into the game root before the first launch. If a first launch already failed with the original loader dependencies, close the game and console before applying the fix and retrying through Steam.
+The script verifies the package, checks the Unity version and generates references from your own installation. Cpp2IL reads metadata 108. The separate Il2CppInterop CLI generates the local assemblies with the prefixes the mod expects. The script installs three updated interop libraries, TerraFX, Cpp2IL, the Unity dependencies, the generated references and a local generator configuration. MelonLoader keeps its original generator and AsmResolver libraries. The configuration records the local GameAssembly hash and the loader's expected version labels.
 
-This fix download does not include the mod. If the same compatibility stack is already installed and working, updating the mod only requires the mod ZIP; do not replace the generator configuration again unnecessarily.
+## Recovery
 
-| Installed path | Purpose |
-|---|---|
-| `MelonLoader/Dependencies/Il2CppAssemblyGenerator/Cpp2IL/Cpp2IL.exe` | Read this game's metadata 107 |
-| `MelonLoader/Dependencies/Il2CppAssemblyGenerator/Config.cfg` | Retain the updated generator and regenerate local references |
-| `MelonLoader/net6/Il2CppInterop.Common.dll` | Runtime interoperability support |
-| `MelonLoader/net6/Il2CppInterop.Runtime.dll` | Corrected Unity 6000.5 class layout and initialization |
-| `MelonLoader/net6/Il2CppInterop.HarmonySupport.dll` | Harmony interoperability support |
-| `MelonLoader/net6/TerraFX.Interop.Windows.dll` | Required native Windows interop dependency |
+If generation fails, read the first error in PowerShell. The installer stages the output before changing the loader. During installation, replaced items are moved under the new DDT-Backup-* folder in the game directory, inside Previous. To undo the fix, close the game, move the installed replacements aside and restore the corresponding paths from Previous. For a clean reset, reinstall the official loader in a fresh loader folder. Keep Mods and UserData backed up. After a successful launch, you may remove the installer folder and archive the backup outside the game.
 
-`Config.cfg` contains **no game hash or generated references**. Its `DumperVersion` value intentionally matches MelonLoader 0.7.3's default package selector, `2022.1.0-pre-release.21`, so the loader does not overwrite the newer executable. That cache selector is **not** the executable's actual version. Unity reference libraries are downloaded and game references are generated on each user's computer when needed.
-
-## Origins and modifications
-
-- **Il2CppInterop:** [upstream PR #292](https://github.com/BepInEx/Il2CppInterop/pull/292), revision `72a5fd3cefbc580e1311d2e8242673e23e432023`. The upstream patch is by RTBRuhan, building on XLG-WSM's work. Corresponding source for the three redistributed projects is in `src/Il2CppInterop`.
-- **Local source changes:** `global.json` permits the installed SDK through `rollForward=latestMajor`; `nameof(MonoField.GetValueInternal)` is replaced with the equivalent literal `"GetValueInternal"` to compile against this game's generated core library. No different behavior is introduced by that literal replacement.
-- **Library build:** assembly version `1.5.1.0`, forced Release rebuild, `DebugType=none`, `DebugSymbols=false`. No personal debugging paths are embedded in the rebuilt libraries. The original TerraFX vendor binary is unchanged.
-- **Cpp2IL:** unmodified official-project CI artifact 13427221023, reporting `2022.1.0-pr-629.1756+fda4977`, revision `fda4977b2450c181d6b86a40465f4ad966bda9a9`. [Source revision](https://github.com/SamboyCoding/Cpp2IL/tree/fda4977b2450c181d6b86a40465f4ad966bda9a9). The single-file manifest includes its own .NET runtime.
-- **TerraFX.Interop.Windows:** NuGet version `10.0.22621.2`, source revision `fadce5a41fa5e6f0282e80e96f033d0a2c130991`.
-
-Binary SHA-256 checksums are in `SHA256SUMS.txt`. These identify the distributed files; they are not a claim of approval by the upstream projects.
-
-The remaining source directories from the upstream Il2CppInterop repository (CLI, generator, struct generator and unrelated development files) are not vendored here because they are not used to build these three libraries. The required Common, Runtime and HarmonySupport projects, build properties, assets and license are retained. The mod uses the official MelonLoader-supplied assembly generator; this fix does not replace that generator DLL.
-
-## Rebuild
-
-From the repository root:
-
-```powershell
-./scripts/Build-Compatibility.ps1 -GameDir "YOUR_GAME_FOLDER"
-```
-
-The script uses only a locally generated `Il2Cppmscorlib.dll` reference from the user's game. It never installs files into the game. No original game DLL is distributed in this repository.
-
-## Limits
-
-This combination was checked against Unity 6000.5.11f1 and MelonLoader 0.7.3. Updating the loader can replace these files. Another game update may require a new correction. Do not present this bundle as a general fix for every MelonLoader crash.
-
-For support, record the game build, loader version and relevant error from `MelonLoader/Latest.log`; do not upload private account identifiers or save files unnecessarily. See the root validation document for the scope of testing.
+The Unity fix is unofficial and specific to this build. A game or loader update can require new references. See THIRD-PARTY-NOTICES.txt for sources and licenses.

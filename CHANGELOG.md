@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.9
+
+- Added Respawn zombies beside Adjust supplies on the scavenging map. One action queues a cleared location for your next visit.
+- Restores eligible zombies at their original spawn points. Supported Grabber, Fast and Screamer variants require a matching record from before the location was cleared.
+- Added a fallback that uses the game's population generator at the location's native difficulty when suitable original records are unavailable and the layout is eligible.
+- Added a threat preview and safeguards for unvisited locations, active shelters, surviving NPCs and reserved event spawns.
+- Added local Save History and Zombie History indexing for compatible saves and backups.
+- Added an R3 location actions menu for controllers.
+- Fixed a notification volume compatibility issue linked to shelter relocation errors.
+- Updated the separate MelonLoader compatibility package for Unity 6000.6.10f1 and IL2CPP metadata 108.
+
 ## 0.1.8
 
 - Added Adjust supplies to the scavenging map. Set Base Resources, Weapons, Medical and Food independently from 0 to 3, including at previously looted locations. At shelters, the control appears on the Scavenge tab.

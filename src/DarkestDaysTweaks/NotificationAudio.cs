@@ -8,7 +8,6 @@ namespace DarkestDaysTweaks;
 
 internal static class NotificationAudio
 {
-    private static InjectableSceneAudioEvent? notification;
     [ThreadStatic] private static bool startingNotification;
     private static readonly (int, int, int, int)[] StateCueIds =
     {
@@ -19,9 +18,8 @@ internal static class NotificationAudio
 
     internal static void Install(HarmonyLib.Harmony harmony)
     {
-        // Native callers inline ShowStateGain. The event handler provides the owning screen.
-        harmony.Patch(AccessTools.Method(typeof(StateGainedScreen), nameof(StateGainedScreen.StateChange)),
-            prefix: new HarmonyMethod(typeof(NotificationAudio), nameof(IdentifyNotification)));
+        // Leave StateChange entirely native. Its two by-value GUID arguments are
+        // unsafe to route through the current IL2CPP notification trampoline.
         harmony.Patch(AccessTools.Method(typeof(ASceneAudioEvent), nameof(ASceneAudioEvent.StartEvent)),
             prefix: new HarmonyMethod(typeof(NotificationAudio), nameof(BeginEvent)),
             finalizer: new HarmonyMethod(typeof(NotificationAudio), nameof(EndEvent)));
@@ -29,8 +27,12 @@ internal static class NotificationAudio
             postfix: new HarmonyMethod(typeof(NotificationAudio), nameof(AdjustBeforePlayback)));
     }
 
-    private static void IdentifyNotification(StateGainedScreen __instance) =>
-        notification = __instance.m_stateGainedSceneAudio;
+    private static bool IsScreenNotification(ASceneAudioEvent source)
+    {
+        if (source.TryCast<InjectableSceneAudioEvent>() == null) return false;
+        var screen = source.GetComponentInParent<StateGainedScreen>(true);
+        return screen != null && screen.m_stateGainedSceneAudio?.Pointer == source.Pointer;
+    }
 
     private static bool BeginEvent(ASceneAudioEvent __instance, out bool __state)
     {
@@ -42,8 +44,7 @@ internal static class NotificationAudio
             return true;
         }
 
-        startingNotification = IsStateCue(__instance.m_audioEventReference.Guid) ||
-            (notification != null && notification.Pointer == __instance.Pointer);
+        startingNotification = IsStateCue(__instance.m_audioEventReference.Guid) || IsScreenNotification(__instance);
         if (percent != 0 || !startingNotification) return true;
 
         // The StateGained events control music parameters. Muting the triggering instance

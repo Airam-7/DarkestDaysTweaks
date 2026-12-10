@@ -18,6 +18,7 @@ using Il2CppDRS.Presentation.UI.Screens.Map;
 using Il2CppInterop.Runtime;
 using MelonLoader;
 using UnityEngine;
+using LocationInfo = Il2CppDRS.Presentation.UI.Screens.Map.LocationInfo;
 using ItemId = Il2CppDRS.SerializableGuid.SerializableGuid;
 
 namespace DarkestDaysTweaks;
@@ -73,6 +74,7 @@ internal sealed class LocationRestock
 
     private static void BeforeSpawn(LootManager __instance, LocationData __0, LocationModel __1)
     {
+        LocationZombieRespawn.OnLocationLoad(__1);
         if (instance is not { } feature || !feature.pending.Remove(__1.Guid, out var request)) return;
         try
         {
@@ -88,6 +90,11 @@ internal sealed class LocationRestock
     {
         if (instance != null)
             instance.selection = __0.LocationModel == null ? null : new Selection(__instance, __0.LocationModel, __0.LocationData, __0.MapPresentationDatabase);
+        if (instance?.selection is { } selected)
+        {
+            try { LocationZombieRespawn.ShowPreview(selected); }
+            catch (Exception ex) { instance.logger.Warning($"[Respawn zombies] Preview: {ex.Message}"); }
+        }
     }
 
     private static void AfterDisable(LocationInfo __instance)

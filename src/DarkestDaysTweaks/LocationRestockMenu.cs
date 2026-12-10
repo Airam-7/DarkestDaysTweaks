@@ -7,8 +7,7 @@ namespace DarkestDaysTweaks;
 
 internal sealed class LocationRestockMenu
 {
-    private enum Page { Closed, Adjust, Result }
-
+    private enum Page { Closed, Actions, Adjust, RespawnResult, Result }
     private readonly LocationRestock restock;
     private LocationRestock.Selection? selection;
     private LocationRestock.Category[] categories = Array.Empty<LocationRestock.Category>();
@@ -48,7 +47,7 @@ internal sealed class LocationRestockMenu
 
         if (selection != null && Application.isFocused)
         {
-            if (!IsModal && open && !previousOpen) Show(Page.Adjust);
+            if (!IsModal && open && !previousOpen) Show(Page.Actions);
             else if (IsModal)
             {
                 if (back && !previousBack) page = Page.Closed;
@@ -70,6 +69,7 @@ internal sealed class LocationRestockMenu
 
     private int Controls => page switch
     {
+        Page.Actions => 2,
         Page.Adjust => targets.Length + 2,
         _ => 1
     };
@@ -104,6 +104,10 @@ internal sealed class LocationRestockMenu
     {
         switch (page)
         {
+            case Page.Actions:
+                if (focus == 0) Show(Page.Adjust);
+                else Respawn();
+                break;
             case Page.Adjust:
                 if (focus < targets.Length) Change(focus, 1);
                 else if (focus == targets.Length) page = Page.Closed;
@@ -116,9 +120,25 @@ internal sealed class LocationRestockMenu
                 }
                 break;
             case Page.Result:
+            case Page.RespawnResult:
                 page = Page.Closed;
                 break;
         }
+    }
+
+    private void Respawn()
+    {
+        if (selection == null || restock.Current != selection) return;
+        try
+        {
+            result = LocationZombieRespawn.Apply(selection);
+        }
+        catch (Exception ex)
+        {
+            restock.ReportReadFailure(ex);
+            result = "Could not finish restoring zombies.";
+        }
+        Show(Page.RespawnResult);
     }
 
     private void Apply(Dictionary<ItemId, int> targets)
@@ -190,12 +210,15 @@ internal sealed class LocationRestockMenu
         bool enabled = GUI.enabled;
         GUI.enabled = enabled && !IsModal;
         float width = strip.width - 2 * gap;
-        if (GUI.Button(new Rect(strip.x + gap, strip.y + gap / 2, width, buttonHeight), "Adjust supplies", buttonStyle))
+        float halfWidth = (width - gap) / 2;
+        if (GUI.Button(new Rect(strip.x + gap, strip.y + gap / 2, halfWidth, buttonHeight), "Adjust supplies", buttonStyle))
             Show(Page.Adjust);
+        if (GUI.Button(new Rect(strip.x + 2 * gap + halfWidth, strip.y + gap / 2, halfWidth, buttonHeight), "Respawn zombies", buttonStyle))
+            Respawn();
         GUI.enabled = enabled;
         if (hintHeight > 0)
             GUI.Label(new Rect(strip.x + gap, strip.y + buttonHeight + gap / 2, strip.width - 2 * gap, hintHeight),
-                "R3: adjust supplies", labelStyle);
+                "R3: location actions", labelStyle);
 
         if (IsModal && Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
         {
@@ -207,7 +230,12 @@ internal sealed class LocationRestockMenu
 
     private void DrawModal(float scale)
     {
-        string title = "Adjust supplies";
+        string title = page switch
+        {
+            Page.Actions => "Location actions",
+            Page.RespawnResult => "Respawn zombies",
+            _ => "Adjust supplies"
+        };
         float width = Math.Min(Screen.width * .9f, 470 * scale);
         float rowHeight = 31 * scale, margin = 12 * scale;
         float height = (page == Page.Adjust ? Math.Max(1, categories.Length) + 4 : 5) * rowHeight;
@@ -260,7 +288,12 @@ internal sealed class LocationRestockMenu
                     Activate();
                 }
                 break;
+            case Page.Actions:
+                if (Button(0, Row(1), "Adjust supplies")) Show(Page.Adjust);
+                if (Button(1, Row(2), "Respawn zombies")) Respawn();
+                break;
             case Page.Result:
+            case Page.RespawnResult:
                 GUI.Label(Row(1), result, labelStyle);
                 if (Button(0, Row(3), "Close")) page = Page.Closed;
                 break;
