@@ -68,9 +68,17 @@ public sealed class Mod : MelonMod
     public override void OnInitializeMelon()
     {
         configPath = Path.Combine(MelonLoader.Utils.MelonEnvironment.UserDataDirectory, "DarkestDaysTweaks.txt");
-        Current = Settings.Load(configPath);
-        Current.Save(configPath);
-        RememberConfigStamp();
+        try
+        {
+            Current = Settings.LoadOrCreate(configPath);
+            RememberConfigStamp();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Leave the stamp unset so CheckConfigFile can retry after a lock is released.
+            LoggerInstance.Warning($"Settings unavailable at startup. Continuing with current values: {ex.Message}");
+        }
+        LoggerInstance.Msg($"Startup settings: survivorSlots={Current.SurvivorSlots}, stacks={Current.StackMultiplier}");
         SyncEdits();
         try
         {
@@ -1044,7 +1052,7 @@ public sealed class Mod : MelonMod
         {
             updated.Save(configPath); Current=updated; RememberConfigStamp(); SyncEdits();
             status="Saved. Changes apply to subsequent actions.";
-            LoggerInstance.Msg($"Saved settings: stacks={Current.StackMultiplier}, melee={Current.MeleeDurability}, firearm={Current.FirearmDurability}, silentWalk={walk}, silentRun={run}");
+            LoggerInstance.Msg($"Saved settings: survivorSlots={Current.SurvivorSlots}, stacks={Current.StackMultiplier}, melee={Current.MeleeDurability}, firearm={Current.FirearmDurability}, silentWalk={walk}, silentRun={run}");
         }
         catch(Exception ex) { status="Could not save. Check file permissions and MelonLoader/Latest.log."; LoggerInstance.Error(ex); }
     }

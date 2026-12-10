@@ -17,7 +17,7 @@ Gameplay modifiers start at vanilla values. [Behavior and limits](docs/VALIDATIO
 
 ## Mod features
 
-- Survivor backpack capacity, configurable up to 32 total slots. Set 1 for vanilla capacity. A survivor with 11 slots gains four when set to 15.
+- **Survivor inventory slots** sets a minimum backpack capacity of up to **100 total slots** per survivor. Choose **1** for vanilla capacity. Use **Apply and save** to resize during play. Lowering the limit keeps occupied slots accessible.
 - Survivor experience gain multiplier, from 1 to 10. It applies to XP earned after saving the setting.
 - Inventory stack size multiplier, from 1 to 1,000.
 - Separate melee and firearm durability multipliers, from 1 to 1,000,000.
@@ -31,6 +31,12 @@ Gameplay modifiers start at vanilla values. [Behavior and limits](docs/VALIDATIO
 On the map, choose **Adjust supplies** to set Base Resources, Weapons, Medical and Food from 0 to 3 for the selected location. Previously scavenged containers can be refilled. At a shelter, open the **Scavenge** tab to access this control.
 
 Version **0.1.9** uses English interface text and settings comments. Fresh installations default to vanilla gameplay.
+
+### Updating an earlier 0.1.9 installation
+
+If your slider stops at 32, download the [updated 0.1.9 ZIP](https://github.com/Airam-7/DarkestDaysTweaks/releases/download/v0.1.9/DarkestDaysTweaks-0.1.9.zip) and replace `Mods/DarkestDaysTweaks.dll` while the game is closed. Your existing settings are preserved. A working MelonLoader setup needs no changes.
+
+The mod now reads existing settings without rewriting them at startup. If the file is temporarily inaccessible, gameplay modifiers still initialize and the mod retries reading the file when it becomes available. If saving fails, close any editor locking the file and select **Apply and save** again.
 
 ## Respawn zombies
 

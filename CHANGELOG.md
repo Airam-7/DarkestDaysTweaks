@@ -2,6 +2,8 @@
 
 ## 0.1.9
 
+- Increased the Survivor inventory slots limit from 32 to 100 total slots per survivor. Existing settings are preserved. Use **Apply and save** to resize during play.
+- Fixed a startup issue where a temporary settings file lock could leave the menu available while gameplay modifiers stayed disabled. Existing settings are now read without rewriting the file at launch.
 - Added Respawn zombies beside Adjust supplies on the scavenging map. One action queues a cleared location for your next visit.
 - Restores eligible zombies at their original spawn points. Supported Grabber, Fast and Screamer variants require a matching record from before the location was cleared.
 - Added a fallback that uses the game's population generator at the location's native difficulty when suitable original records are unavailable and the layout is eligible.

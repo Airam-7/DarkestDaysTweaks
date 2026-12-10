@@ -6,7 +6,7 @@ public sealed class Settings
 {
     public const double MaxStacks = 1000, MaxEase = 1000000;
     public double StackMultiplier = 1, MeleeDurability = 1, FirearmDurability = 1;
-    public const int MaxSlots = 32;
+    public const int MaxSlots = 100;
     public int SurvivorSlots = 1;
     public const double MaxExperience = 10;
     public double ExperienceMultiplier = 1;
@@ -115,7 +115,17 @@ public sealed class Settings
         }
         s.Validate(); return s;
     }
-    public void Save(string path)
+    public static Settings LoadOrCreate(string path)
+    {
+        if (File.Exists(path)) return Load(path);
+        var defaults = new Settings();
+        defaults.WriteConfig(path, false);
+        return defaults;
+    }
+
+    public void Save(string path) => WriteConfig(path, true);
+
+    private void WriteConfig(string path, bool overwrite)
     {
         Validate();
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -132,7 +142,7 @@ public sealed class Settings
             $"ItemHealingMode={ItemHealingMode}\nSatietyMode={SatietyMode}\nMoraleRecoveryMode={MoraleRecoveryMode}\n" +
             "# NotificationVolume: 0-100 in steps of 5. ScavengingRangeMultiplier: 1-3 in steps of 0.25.\n" +
             $"NotificationVolume={NotificationVolume}\nScavengingRangeMultiplier={N(ScavengingRangeMultiplier)}\n" +
-            "# ExperienceMultiplier: 1-10. SurvivorSlots: 1 = vanilla, 2-32 = minimum total slots.\n" +
+            $"# ExperienceMultiplier: 1-10. SurvivorSlots: 1 = vanilla, 2-{MaxSlots} = minimum total slots.\n" +
             $"ExperienceMultiplier={N(ExperienceMultiplier)}\n" +
             $"SurvivorSlots={SurvivorSlots}\n" +
             "# PanelOpacity: 35-100. PanelTextSize: 80-120. PanelScale: 70-130.\n" +
@@ -140,7 +150,17 @@ public sealed class Settings
             "# ShowSettingsButton and silent footsteps: true or false. Silent footsteps affect detection.\n" +
             $"ShowSettingsButton={ShowSettingsButton.ToString().ToLowerInvariant()}\n" +
             $"SilentWalk={SilentWalk.ToString().ToLowerInvariant()}\nSilentRun={SilentRun.ToString().ToLowerInvariant()}\n";
-        File.WriteAllText(path + ".tmp", text);
-        File.Move(path + ".tmp", path, true);
+        var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(temp, text);
+            File.Move(temp, path, overwrite);
+        }
+        finally
+        {
+            try { File.Delete(temp); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
     }
 }
